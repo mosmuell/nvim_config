@@ -1,6 +1,7 @@
 return {
-  cmd = { "ruff", "server" },
-  filetypes = { "python" },
+  -- basedpyright only speaks UTF-16; make ruff match so both agree on positions
+  -- on the same buffer (`:checkhealth vim.lsp`).
+  capabilities = { general = { positionEncodings = { "utf-16" } } },
   root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git" },
   init_options = {
     settings = {

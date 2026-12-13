@@ -1,13 +1,11 @@
 return {
-  cmd = { "basedpyright-langserver", "--stdio" },
-  filetypes = { "python" },
   root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", ".git" },
   settings = {
-    pyright = {
+    -- basedpyright reads `basedpyright.*`, not pyright's `pyright.*` /
+    -- `python.analysis.*` keys (only `python.pythonPath` is shared).
+    basedpyright = {
       -- Using Ruff's import organizer
       disableOrganizeImports = true,
-    },
-    python = {
       analysis = {
         typeCheckingMode = "standard",
         inlayHints = {
@@ -17,8 +15,9 @@ return {
           genericTypes        = true,
         },
       },
+    },
+    python = {
       pythonPath = require("utils.paths").venv_python(),
     },
   },
-  single_file_support = true,
 }
