@@ -4,12 +4,13 @@ local augroup = vim.api.nvim_create_augroup
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = augroup("highlight-yank", { clear = true }),
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
 -- make all windows the same height & width on each tab on VimResized
-vim.api.nvim_create_autocmd({ "VimResized" }, {
+vim.api.nvim_create_autocmd("VimResized", {
+  group = augroup("equalize-windows", { clear = true }),
   callback = function()
     vim.cmd("tabdo wincmd =")
   end,
@@ -18,7 +19,7 @@ vim.api.nvim_create_autocmd({ "VimResized" }, {
 -- Close simple utility buffers with `q`
 vim.api.nvim_create_autocmd("FileType", {
   group = augroup("close-with-q", { clear = true }),
-  pattern = { "help", "man", "qf", "checkhealth", "lspinfo" },
+  pattern = { "help", "man", "qf", "checkhealth" },
   callback = function(args)
     vim.bo[args.buf].buflisted = false
     vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = args.buf, silent = true })
@@ -35,17 +36,12 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Setting shiftwidth based on file types
-vim.api.nvim_create_autocmd({ "FileType" }, {
+-- 2-space indent for these filetypes (the global default is 4)
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("indent-2", { clear = true }),
   pattern = { "cpp", "c", "javascript", "javascriptreact", "typescript", "typescriptreact", "lua", "markdown" },
   callback = function()
-    vim.cmd("setlocal shiftwidth=2")
-  end,
-})
-vim.api.nvim_create_autocmd({ "FileType" }, {
-  pattern = { "python", "ps1" },
-  callback = function()
-    vim.cmd("setlocal shiftwidth=4")
+    vim.bo.shiftwidth = 2
   end,
 })
 

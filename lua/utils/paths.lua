@@ -1,55 +1,26 @@
 local M = {}
 
+---Returns `.venv` or `venv` in the current working directory, if it exists.
+---@return string?
 function M.get_local_venv_dir()
-  local cwd = vim.fn.getcwd()
-
-  for _, venv_path in ipairs({ ".venv", "venv" }) do
-    local full_path = vim.fs.joinpath(cwd, venv_path)
-    local stat = vim.uv.fs_stat(full_path)
-    if stat and stat.type == "directory" then
-      return full_path
+  for _, name in ipairs({ ".venv", "venv" }) do
+    local path = vim.fs.joinpath(vim.fn.getcwd(), name)
+    if vim.fn.isdirectory(path) == 1 then
+      return path
     end
   end
-
-  return nil
 end
 
-M.get_venv_or_local_venv_dir = function()
-  local venv_path = os.getenv("VIRTUAL_ENV") or M.get_local_venv_dir()
-  return venv_path
+---Returns the activated virtualenv (`$VIRTUAL_ENV`) or the local one.
+---@return string?
+function M.get_venv_or_local_venv_dir()
+  return os.getenv("VIRTUAL_ENV") or M.get_local_venv_dir()
 end
 
----@param name string
----@return boolean
-M.file_exists = function(name)
-  local f = io.open(name, "r")
-  if f ~= nil then
-    io.close(f)
-    return true
-  end
-  return false
-end
-
----Returns the full path of the executable in the activated or local venv folder if it
----exists.
----@param executable string
----@return string | nil
-M.get_venv_executable = function(executable)
-  local venv_path = M.get_venv_or_local_venv_dir()
-  if not venv_path then
-    return nil
-  end
-
-  local venv_executable_path = venv_path .. "/bin/" .. executable
-
-  if not M.file_exists(venv_executable_path) then
-    return nil
-  end
-
-  return venv_executable_path
-end
-
-M.venv_python = function()
+---Returns the Python interpreter of the active/local venv, falling back to
+---the first `python3`/`python` on $PATH.
+---@return string
+function M.venv_python()
   local venv_path = M.get_venv_or_local_venv_dir()
   if venv_path then
     for _, python_bin in ipairs({ "Scripts/python.exe", "bin/python" }) do
@@ -59,7 +30,13 @@ M.venv_python = function()
       end
     end
   end
-  return vim.fn.exepath("python3") or vim.fn.exepath("python") or "python"
+  for _, exe in ipairs({ "python3", "python" }) do
+    local path = vim.fn.exepath(exe)
+    if path ~= "" then
+      return path
+    end
+  end
+  return "python"
 end
 
 return M

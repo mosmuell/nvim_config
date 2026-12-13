@@ -1,12 +1,12 @@
 # nvim config
 
 A Neovim configuration built from scratch on top of [`vim.pack`](https://neovim.io/doc/user/pack.html#vim.pack),
-Neovim's built-in Git-based plugin manager (Neovim 0.12+). No plugin manager
+Neovim's built-in Git-based plugin manager (Neovim 0.13+). No plugin manager
 plugin (lazy.nvim, packer, etc.) is used.
 
 ## Requirements
 
-- Neovim **0.12+** (`vim.pack` is built in, no install step needed)
+- Neovim **0.13+** (`vim.pack` is built in, no install step needed)
 - `git`
 - A C compiler (for treesitter parsers) and `tree-sitter-cli`
 - [`ripgrep`](https://github.com/BurntSushi/ripgrep) for Telescope's live grep
@@ -19,6 +19,7 @@ plugin (lazy.nvim, packer, etc.) is used.
 ```
 init.lua                   entry point, loads everything in order
 lua/config/options.lua     vim.opt / leader keys
+lua/config/filetypes.lua   extra filetype detection (Ansible YAML -> yaml.ansible)
 lua/config/lsp.lua         LSP capabilities, diagnostics, vim.lsp.enable()
 lua/config/keymaps.lua     general + telescope/explorer keymaps
 lua/config/autocmds.lua    autocommands, incl. per-buffer LSP keymaps
@@ -38,16 +39,14 @@ Installed and loaded (in this order — see `lua/plugins/init.lua`) via
 | `plenary.nvim` | Lua stdlib used by Telescope |
 | `nvim-web-devicons` | file icons used by Telescope / nvim-tree |
 | `nvim-treesitter` | parsing: highlighting, indent, folding |
+| `nvim-lspconfig` | default `cmd`/`filetypes`/`root_markers` for LSP servers |
 | `mason.nvim` | installs LSP servers / tools (`:Mason`) |
 | `fidget.nvim` | LSP progress notifications |
-| `luvit-meta` | `vim.uv` type stubs for `lazydev.nvim` |
 | `lazydev.nvim` | fast, correct `lua_ls` setup for this config itself |
 | `LuaSnip` + `cmp_luasnip` | snippet engine used by completion |
 | `cmp-nvim-lsp`, `cmp-buffer`, `cmp-path` | completion sources |
 | `nvim-cmp` | completion engine |
 | `gitsigns.nvim` | git signs in the gutter, hunk actions |
-| `nvim-ts-context-commentstring` | tsx-aware commentstring for Comment.nvim |
-| `Comment.nvim` | `<leader>/` to toggle comments |
 | `vim-illuminate` | highlight other references of the symbol under the cursor |
 | `lualine.nvim` | statusline |
 | `indent-blankline.nvim` | indent guides |
@@ -66,14 +65,16 @@ vim.pack`.
 
 ## LSP servers
 
-Native `vim.lsp.config`/`vim.lsp.enable` (no `nvim-lspconfig` plugin needed).
-Every file in `lsp/` defines one server and is enabled automatically at
-startup (see `lua/config/lsp.lua`). To add a server:
+Native `vim.lsp.config`/`vim.lsp.enable`. `nvim-lspconfig` only supplies
+each server's defaults (its own `lsp/<name>.lua`); the files in this config's
+`lsp/` are merged on top of those and only contain overrides. Every file in
+`lsp/` is enabled automatically at startup (see `lua/config/lsp.lua`). To add
+a server:
 
 1. Install its binary via `:Mason`.
-2. Add `lsp/<name>.lua` returning a `vim.lsp.Config` table (see
-   `lsp/lua_ls.lua` / `lsp/jsonls.lua` for examples).
-3. Restart Neovim.
+2. Add `lsp/<name>.lua` returning a `vim.lsp.Config` table, `{}` if the
+   defaults are fine (see `lsp/jsonls.lua` / `lsp/lua_ls.lua`).
+3. Restart Neovim (`<leader>R`).
 
 ## Key mappings
 
@@ -87,8 +88,8 @@ Leader is `<Space>`. Press `<Space>` and wait to see the which-key popup.
 | `<leader>ff` / `fg` / `fb` / `fh` / `fr` / `fd` | Telescope: files / grep / buffers / help / recent / diagnostics |
 | `<C-p>` | Telescope: project files (git files, falling back to find_files) |
 | `<leader>gs` / `gr` / `gS` / `gu` / `gp` / `gb` / `gd` | Git: stage / reset / stage buffer / undo stage / preview / blame / diff hunk |
-| `]h` / `[h` | Next / previous git hunk |
-| `gc` / `gcc`, `<leader>/` / `<C-_>` / `<C-S-_>` | Toggle comment (operator / line, native and Comment.nvim) |
+| `<leader>gj` / `gk` | Next / previous git hunk |
+| `gc` / `gcc`, `<leader>/` / `<C-_>` / `<C-S-_>` | Toggle comment (built-in; JSX-aware in tsx) |
 | `gd` / `gD` / `gI` / `gr` | Goto definition / declaration / implementation / references |
 | `<A-n>` / `<A-p>` | Next / previous reference of symbol under cursor |
 | `gl` | Open diagnostics float |
@@ -97,8 +98,9 @@ Leader is `<Space>`. Press `<Space>` and wait to see the which-key popup.
 | `]d` / `[d`, `<leader>lj` / `lk` | Next / previous diagnostic |
 | `<leader>lq` | Diagnostics to location list |
 | `<leader>lI` | Open Mason |
-| `<C-\>` | Toggle floating terminal |
+| `<C-\>`, `<leader>t` | Toggle floating terminal |
 | `<leader>gg` | Toggle Lazygit |
+| `<leader>R` | Restart Neovim, keeping the session (`:restart`) |
 
 Neovim 0.11+'s [default LSP mappings](https://neovim.io/doc/user/lsp.html#lsp-defaults)
 (`grn`, `gra`, `grr`, `gri`, `gO`, `K`, ...) are also active.

@@ -19,11 +19,6 @@ require("telescope").setup({
     },
   },
   pickers = {
-    find_files = {
-      hidden = false,           -- shows hidden files (starting with ".")
-      no_ignore = false,        -- show files ignored by .gitignore, .ignore, etc.
-      no_ignore_parent = false, -- show files ignored by .gitignore, .ignore, etc. in parent dirs
-    },
     git_files = {
       show_untracked = true, -- shows untracked files
     },

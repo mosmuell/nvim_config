@@ -71,22 +71,12 @@ map("n", "<leader>gg", function()
 end, { desc = "Lazygit" })
 map("n", "<leader>t", "<cmd>ToggleTerm<cr>", { desc = "Open Terminal" })
 
--- Comment (`gc`/`gcc` still work via Neovim's own built-in implementation;
--- these are the only paths that go through Comment.nvim's pre_hook, which
--- is what makes tsx comments context-aware).
--- <C-_> and <C-S-_> are how most terminals encode Ctrl+/ and Ctrl+Shift+/.
-local function toggle_comment_line()
-  require("Comment.api").toggle.linewise.current()
-end
--- Must be a string, not a Lua callback: the literal <Esc> has to go through
--- normal input processing to finalize the '</'> marks and vim.fn.visualmode()
--- for the *current* selection before toggle.linewise() reads them. A Lua
--- function rhs runs before that happens and toggles the wrong/stale range.
-local toggle_comment_visual = "<Esc><Cmd>lua require('Comment.api').toggle.linewise(vim.fn.visualmode())<CR>"
-for _, keys in ipairs({ "<leader>/", "<C-_>", "<C-S-_>" }) do
-  map("n", keys, toggle_comment_line, { desc = "Toggle comment" })
-  map("x", keys, toggle_comment_visual, { desc = "Toggle comment" })
-end
+-- Comment: aliases for Neovim's built-in `gcc`/`gc` (context-aware in tsx
+-- via nvim-treesitter's jsx queries). <C-_> and <C-S-_> are how most
+-- terminals encode Ctrl+/ and Ctrl+Shift+/.
+local comment_keys = { "<leader>/", "<C-_>", "<C-S-_>" }
+map("n", comment_keys, "gcc", { remap = true, desc = "Toggle comment" })
+map("x", comment_keys, "gc", { remap = true, desc = "Toggle comment" })
 
 -- Illuminate: jump between other references of the symbol under the cursor
 map("n", "<A-n>", function()
@@ -96,9 +86,5 @@ map("n", "<A-p>", function()
   require("illuminate").goto_prev_reference()
 end, { desc = "Previous reference" })
 
--- Session
-map("n", "<leader>R", function()
-  local session = vim.fn.stdpath("state") .. "/restart_session.vim"
-  vim.cmd("mksession! " .. vim.fn.fnameescape(session))
-  vim.cmd("restart source " .. vim.fn.fnameescape(session))
-end, { desc = "Restart Neovim" })
+-- Session (`:restart` saves and restores the session itself, same as `ZR`)
+map("n", "<leader>R", "<cmd>restart<CR>", { desc = "Restart Neovim" })

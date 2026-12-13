@@ -12,12 +12,7 @@ cmp.setup({
     ["<C-b>"] = cmp.mapping.scroll_docs(-4),
     ["<C-f>"] = cmp.mapping.scroll_docs(4),
     ["<C-Space>"] = cmp.mapping.complete(),
-    -- ["<C-Space>"] = cmp.mapping(cmp.mapping.complete(), { "i", "c" }),
     ["<C-e>"] = cmp.mapping.abort(),
-    -- ["<C-e>"] = cmp.mapping({
-    --   i = cmp.mapping.abort(),
-    --   c = cmp.mapping.close(),
-    -- }),
     -- Accept currently selected item. If none selected, `select` first item.
     -- Set `select` to `false` to only confirm explicitly selected items.
     ["<CR>"] = cmp.mapping.confirm({ select = false }),
@@ -56,7 +51,7 @@ cmp.setup({
       group_index = 0, -- set group index to 0 to skip loading LuaLS completions
     },
     { name = "luasnip" },
-  }, {}),
+  }),
 })
 
 -- Use buffer source for `/` and `?` (if you enabled `native_menu`, this won't work anymore).
