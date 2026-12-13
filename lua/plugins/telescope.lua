@@ -4,8 +4,10 @@ local M = {}
 
 require("telescope").setup({
   defaults = {
-    prompt_prefix = " ",
-    selection_caret = " ",
+    prompt_prefix = "\u{f002} ", -- nf-fa-search
+    -- Must be as wide as `entry_prefix` ("  "): telescope identifies the old
+    -- prefix by comparing text, and a shorter caret makes lines drift right.
+    selection_caret = "  ",
     path_display = { "smart" },
     file_ignore_patterns = { "%.git/", "node_modules" },
     mappings = {
